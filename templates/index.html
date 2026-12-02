@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Security Analyzer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d4ed8;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .password-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="password"],
+        input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .show-button {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .analyze-button {
+            width: 100%;
+            margin-top: 15px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+        }
+
+        .clear-button {
+            width: 100%;
+            margin-top: 10px;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .score {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .track {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0;
+            background: #2563eb;
+            transition: width 0.3s;
+        }
+
+        .rating {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .warning {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        li {
+            margin: 10px 0;
+        }
+
+        footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 420px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .password-row {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Password Security Analyzer</h1>
+
+        <p class="subtitle">
+            Check your password strength and improve your security.
+        </p>
+
+        <form method="POST" action="/">
+            <label for="password">Enter a password to analyze</label>
+
+            <div class="password-row">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter a test password"
+                    autocomplete="off"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="show-button"
+                    onclick="togglePassword()"
+                >Show</button>
+            </div>
+
+            <button type="submit" class="analyze-button">
+                Analyze Password
+            </button>
+
+            <button
+                type="button"
+                class="clear-button"
+                onclick="clearForm()"
+            >Clear</button>
+        </form>
+
+        {% if checked %}
+        <div class="result">
+            <div class="score">
+                Score: {{ score }}/100
+            </div>
+
+            <div class="track">
+                <div class="bar" data-score="{{ score }}"></div>
+            </div>
+
+            <p class="rating">
+                Strength: {{ rating }}
+            </p>
+
+            {% if common_password %}
+            <p class="warning">
+                Warning: This password matches a common password in our small demo list.
+            </p>
+            {% endif %}
+
+            <h3>Recommendations</h3>
+
+            {% if recommendations %}
+            <ul>
+                {% for recommendation in recommendations %}
+                <li>{{ recommendation }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>Your password meets all the basic checks!</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <footer>
+            Educational project | Password Security Analyzer
+            <br>
+            Avoid entering your real passwords into demo websites.
+        </footer>
+    </div>
+
+    <script>
+        const bar = document.querySelector(".bar");
+
+        if (bar) {
+            bar.style.width = (bar.dataset.score || "0") + "%";
+        }
+
+        function togglePassword() {
+            const field = document.getElementById("password");
+            const button = event.currentTarget;
+
+            if (field.type === "password") {
+                field.type = "text";
+                button.textContent = "Hide";
+            } else {
+                field.type = "password";
+                button.textContent = "Show";
+            }
+        }
+
+        function clearForm() {
+            window.location.href = "/";
+        }
+    </script>
+</body>
+</html>
